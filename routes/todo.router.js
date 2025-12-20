@@ -42,6 +42,26 @@ const controller = require('../controllers/todo.controller')
  *   get:
  *     summary: Lấy danh sách todo
  *     tags: [Todo]
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [completed, pending]
+ *       - in: query
+ *         name: priority
+ *         schema:
+ *           type: string
+ *           enum: [Low, Medium, High]
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           enum: [deadline, priority, createdAt]
  *     responses:
  *       200:
  *         description: Danh sách todo
@@ -74,26 +94,37 @@ router.get('/', controller.getTodos)
  *                 example: Làm backend Todo
  *               description:
  *                 type: string
- *                 example: Viết API cho todo list
  *               priority:
  *                 type: string
  *                 enum: [Low, Medium, High]
- *                 example: High
  *               deadline:
  *                 type: string
  *                 format: date
- *                 example: 2025-12-20
  *     responses:
  *       201:
  *         description: Tạo todo thành công
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Todo'
- *       400:
- *         description: Dữ liệu không hợp lệ
  */
 router.post('/', controller.createTodo)
+
+/**
+ * @swagger
+ * /api/todos/{id}:
+ *   get:
+ *     summary: Lấy chi tiết todo
+ *     tags: [Todo]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Thành công
+ *       404:
+ *         description: Không tìm thấy todo
+ */
+router.get('/:id', controller.getTodoById)
 
 /**
  * @swagger
@@ -108,6 +139,7 @@ router.post('/', controller.createTodo)
  *         schema:
  *           type: string
  *     requestBody:
+ *       required: true
  *       content:
  *         application/json:
  *           schema:
@@ -119,6 +151,26 @@ router.post('/', controller.createTodo)
  *         description: Không tìm thấy todo
  */
 router.put('/:id', controller.updateTodo)
+
+/**
+ * @swagger
+ * /api/todos/{id}/toggle:
+ *   patch:
+ *     summary: Đánh dấu hoàn thành / chưa hoàn thành
+ *     tags: [Todo]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Toggle thành công
+ *       404:
+ *         description: Không tìm thấy todo
+ */
+router.patch('/:id/toggle', controller.toggleTodo)
 
 /**
  * @swagger

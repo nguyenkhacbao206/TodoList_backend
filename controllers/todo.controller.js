@@ -1,91 +1,113 @@
 const todoService = require('../services/todo.service')
 
+// CREATE
 exports.createTodo = async (req, res) => {
     try {
         const todo = await todoService.createTodo(req.body)
 
-        if (!todo) {
-            res.status(404).json({
-                message: 'todo not found'
-            })
-        }
-
-        res.status(201).json({
-            messeage: 'tạo thành công todolist',
+        return res.status(201).json({
+            message: 'Tạo todo thành công',
             data: todo
         })
     } catch (err) {
-        res.status(500).json({
-            messeage: 'lỗi tạo todolist',
-            err: err.messeage
-        })
-    }
-}
-
-exports.getTodos = async (req, res) => {
-    try {
-        const todos = await todoService.getTodos(req.query)
-
-        if (!todos) {
-            res.status(400).json({
-                message: "bad request"
-            })
-        }
-
-        res.status(200).json({
-            message: 'lấy dữ liệu thành công',
-            data: todos
-        })
-    } catch (err) {
-
-        res.status(500).json({
-            message: 'lấy dữ liệu thất bại',
+        return res.status(500).json({
+            message: 'Lỗi tạo todo',
             error: err.message
         })
     }
 }
 
+// GET LIST
+exports.getTodos = async (req, res) => {
+    try {
+        const todos = await todoService.getTodos(req.query)
+
+        return res.status(200).json({
+            message: 'Lấy danh sách thành công',
+            data: todos
+        })
+    } catch (err) {
+        return res.status(500).json({
+            message: 'Lấy dữ liệu thất bại',
+            error: err.message
+        })
+    }
+}
+
+// GET BY ID
+exports.getTodoById = async (req, res) => {
+    try {
+        const todo = await todoService.getTodoById(req.params.id)
+
+        if (!todo) {
+            return res.status(404).json({ message: 'Todo not found' })
+        }
+
+        return res.status(200).json({
+            data: todo
+        })
+    } catch (err) {
+        return res.status(500).json({
+            error: err.message
+        })
+    }
+}
+
+// UPDATE
 exports.updateTodo = async (req, res) => {
     try {
         const todo = await todoService.updateTodo(req.params.id, req.body)
 
         if (!todo) {
-            res.status(404).json({
-                message: 'not found'
-            })
+            return res.status(404).json({ message: 'Todo not found' })
         }
 
-        res.status(200).json({
-            message: 'update thành công',
+        return res.status(200).json({
+            message: 'Update thành công',
             data: todo
         })
-    } catch(err) {
-
-        res.status(500).json({
-            message: 'lấy dữ liệu thất bại',
+    } catch (err) {
+        return res.status(500).json({
             error: err.message
         })
     }
 }
 
+// TOGGLE COMPLETED
+exports.toggleTodo = async (req, res) => {
+    try {
+        const todo = await todoService.toggleTodo(req.params.id)
 
-exports.deleteTodo = async (req, res) => {
-  try {
-    const todo = await todoService.deleteTodo(req.params.id)
+        if (!todo) {
+            return res.status(404).json({ message: 'Todo not found' })
+        }
 
-    if (!todo) {
-      return res.status(404).json({
-        message: 'Todo not found'
-      })
+        return res.status(200).json({
+            message: 'Toggle completed thành công',
+            data: todo
+        })
+    } catch (err) {
+        return res.status(500).json({
+            error: err.message
+        })
     }
+}
 
-    res.status(200).json({
-      message: 'Todo deleted successfully'
-    })
-  } catch (error) {
-    res.status(500).json({
-      message: 'Failed to delete todo',
-      error: error.message
-    })
-  }
+// DELETE
+exports.deleteTodo = async (req, res) => {
+    try {
+        const todo = await todoService.deleteTodo(req.params.id)
+
+        if (!todo) {
+            return res.status(404).json({ message: 'Todo not found' })
+        }
+
+        return res.status(200).json({
+            message: 'Xóa todo thành công'
+        })
+    } catch (err) {
+        return res.status(500).json({
+            error: err.message
+        })
+    }
 }
