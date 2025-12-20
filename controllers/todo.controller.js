@@ -111,3 +111,38 @@ exports.deleteTodo = async (req, res) => {
         })
     }
 }
+
+exports.getOverdueTodos = async (req, res) => {
+  try {
+    const todos = await todoService.getOverdueTodos()
+
+    res.status(200).json({
+      message: 'Danh sách todo quá hạn',
+      total: todos.length,
+      data: todos
+    })
+  } catch (error) {
+    res.status(500).json({
+      message: 'Lỗi lấy todo quá hạn',
+      error: error.message
+    })
+  }
+}
+
+
+exports.getTodosPaginated = async (req, res) => {
+  try {
+    const result = await todoService.getTodosPaginated(req.query)
+
+    res.status(200).json({
+      message: 'Lấy todo phân trang thành công',
+      ...result
+    })
+  } catch (error) {
+    res.status(500).json({
+      message: 'Lỗi phân trang todo',
+      error: error.message
+    })
+  }
+}
+

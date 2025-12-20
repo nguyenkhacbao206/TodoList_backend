@@ -61,6 +61,41 @@ const getTodoStats = async () => {
     return { total, completed, pending, overdue }
 }
 
+const getOverdueTodos = () => {
+  return Todo.find({
+    completed: false,
+    deadline: { $lt: new Date() }
+  })
+}
+
+const getTodosPaginated = async (query) => {
+  const page = Number(query.page) || 1
+  const limit = Number(query.limit) || 10
+  const skip = (page - 1) * limit
+
+  const filter = {}
+
+  if (query.status === 'completed') filter.completed = true
+  if (query.status === 'pending') filter.completed = false
+  if (query.priority) filter.priority = query.priority
+
+  const total = await Todo.countDocuments(filter)
+
+  const data = await Todo.find(filter)
+    .skip(skip)
+    .limit(limit)
+    .sort({ createdAt: -1 })
+
+  return {
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+    data
+  }
+}
+
+
 module.exports = {
     createTodo,
     getTodos,
@@ -68,5 +103,7 @@ module.exports = {
     updateTodo,
     updateTodoStatus,
     deleteTodo,
-    getTodoStats
+    getTodoStats,
+    getOverdueTodos,
+    getTodosPaginated
 }

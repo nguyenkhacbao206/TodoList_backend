@@ -1,6 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const controller = require('../controllers/todo.controller')
+const swagger = require('../config/swagger')
 
 /**
  * @swagger
@@ -191,5 +192,48 @@ router.patch('/:id/toggle', controller.toggleTodo)
  *         description: Không tìm thấy todo
  */
 router.delete('/:id', controller.deleteTodo)
+
+/**
+ * @swagger
+ * /api/todos/overdue:
+ *   get:
+ *     summary: Lấy danh sách todo quá hạn
+ *     tags: [Todo]
+ *     responses:
+ *       200:
+ *         description: Todo quá hạn
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Todo'
+ */
+router.get('/overdue', controller.getOverdueTodos)
+
+
+/**
+ * @swagger
+ * /api/todos/paginate:
+ *   get:
+ *     summary: Lấy todo có phân trang
+ *     tags: [Todo]
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           example: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           example: 10
+ *     responses:
+ *       200:
+ *         description: Danh sách todo phân trang
+ */
+router.get('/paginate', controller.getTodosPaginated)
+
 
 module.exports = router
